@@ -49,6 +49,11 @@ database_id = "local-dev-placeholder"     # <- old
 database_id = "a1b2c3d4-...."             # <- paste yours here
 ```
 
+> **After Step 4, your PC app looks empty.** That is expected and nothing is
+> lost. Wrangler keeps a separate local database per `database_id`, so the new
+> id starts an empty one. Run `npm run db:init` to fill it with the starting
+> data again. The old local database stays in `.wrangler/state/` untouched.
+
 ## Step 5 — Create the tables on the internet database
 
 ```bash
@@ -60,7 +65,13 @@ npx wrangler d1 execute mobile_management --remote --file=./db/add-lab-tests.sql
 
 ## Step 6 — (Optional) copy the data already on your PC
 
-Only needed if you have entered data beyond the starting examples.
+**Skip this** if you have not added anything beyond the starting examples —
+Step 5 already put that same data on the internet database, and running this
+as well would duplicate it.
+
+Also note `--local` exports whatever local database matches the **current**
+`database_id`. After changing that id in Step 4, that is the new empty one,
+not the database you were using before.
 
 ```bash
 npx wrangler d1 export mobile_management --local --no-schema --output=my-data.sql

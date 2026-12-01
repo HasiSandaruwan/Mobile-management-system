@@ -1,7 +1,12 @@
 # Cloudflare Pages + Functions + D1 config.
-# This is used for LOCAL development only (wrangler pages dev).
-# Running locally never contacts Cloudflare and needs no account/login.
-# If you ever decide to deploy, replace database_id with your own real D1 id.
+#
+# database_id names a real D1 database. Commands run WITHOUT --remote still
+# use a local copy on this PC and never contact Cloudflare; commands run
+# WITH --remote act on the real one.
+#
+# Note: the local copy is stored per database_id, so changing the id below
+# starts a fresh, empty local database. Run `npm run db:init` to set it up
+# again. The old one is kept under .wrangler/state/ and is not deleted.
 
 name = "mobile-management-system"
 compatibility_date = "2024-11-01"
@@ -10,4 +15,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "mobile_management"
-database_id = "local-dev-placeholder"
+database_id = "678e7550-31d9-45a5-bb65-a32b69bc9ba2"
