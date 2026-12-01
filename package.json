@@ -4,9 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "db:init": "wrangler d1 execute mobile_management --local --file=./db/schema.sql",
+    "db:init": "wrangler d1 execute mobile_management --local --file=./db/schema.sql && wrangler d1 execute mobile_management --local --file=./db/add-lab-tests.sql",
     "dev": "wrangler pages dev public --port 8788",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "db:upgrade": "wrangler d1 execute mobile_management --local --file=./db/add-lab-tests.sql",
+    "cert": "./scripts/make-cert.sh",
+    "dev:phone": "wrangler pages dev public --ip 0.0.0.0 --port 8788 --local-protocol https --https-key-path certs/key.pem --https-cert-path certs/cert.pem"
   },
   "repository": {
     "type": "git",

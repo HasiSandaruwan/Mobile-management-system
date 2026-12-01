@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mobile Management System</title>
-  <meta name="description" content="Field work, hospital and leave tracker with monthly dashboard." />
+  <meta name="description" content="Field work, hospital and leave tracker with monthly dashboard and lab report." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -14,18 +14,32 @@
 <body>
   <div class="wrap">
     <!-- top bar -->
-    <header class="topbar">
+    <header class="topbar noprint">
       <div class="brand">
         <div class="logo" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-9 4 5 2-3 5 7"/></svg>
         </div>
         <div>
           <h1>Mobile Management System</h1>
-          <p>Field work · hospital · leave tracker</p>
+          <p>Field work · hospital · leave · lab report</p>
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" id="tabTracker" role="tab" aria-selected="true" data-view="tracker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+          Daily Tracker
+        </button>
+        <button class="tab" id="tabLab" role="tab" aria-selected="false" data-view="lab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L15 8V2M8 2h8M7 14h10"/></svg>
+          Lab Report
+        </button>
+      </nav>
+    </header>
+
+    <!-- ============ VIEW: DAILY TRACKER ============ -->
+    <div id="viewTracker" role="tabpanel" aria-labelledby="tabTracker">
+      <div class="toolbar noprint">
         <div class="month-nav">
           <button class="btn icon" id="prevMonth" aria-label="Previous month">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -35,71 +49,127 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
+        <span style="flex:1"></span>
         <button class="btn primary" id="addBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           Add entry
         </button>
       </div>
-    </header>
 
-    <!-- stat cards -->
-    <section class="stats" id="stats" aria-label="Monthly summary"></section>
+      <section class="stats" id="stats" aria-label="Monthly summary"></section>
 
-    <!-- main grid -->
-    <div class="grid">
-      <!-- calendar -->
-      <section class="card pad reveal">
+      <div class="grid">
+        <section class="card pad reveal">
+          <h2 class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+            Monthly calendar
+          </h2>
+          <div class="cal-head">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="cal" id="calendar"></div>
+          <div class="legend" id="legend" style="margin-top:18px"></div>
+        </section>
+
+        <aside class="side">
+          <section class="card pad reveal">
+            <h2 class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              Mobile work by officer
+            </h2>
+            <div class="bars" id="officerBars"></div>
+          </section>
+
+          <section class="card pad reveal">
+            <h2 class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 4"/></svg>
+              Day breakdown
+            </h2>
+            <div class="bars" id="statusBars"></div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="card pad reveal" style="margin-top:16px">
         <h2 class="section-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
-          Monthly calendar
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          Entries this month
         </h2>
-        <div class="cal-head">
-          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Status</th><th>Officer</th><th>Place</th><th>Area</th><th></th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
         </div>
-        <div class="cal" id="calendar"></div>
-        <div class="legend" id="legend" style="margin-top:18px"></div>
       </section>
-
-      <!-- side analytics -->
-      <aside class="side">
-        <section class="card pad reveal">
-          <h2 class="section-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-            Mobile work by officer
-          </h2>
-          <div class="bars" id="officerBars"></div>
-        </section>
-
-        <section class="card pad reveal">
-          <h2 class="section-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 4"/></svg>
-            Day breakdown
-          </h2>
-          <div class="bars" id="statusBars"></div>
-        </section>
-      </aside>
     </div>
 
-    <!-- records table -->
-    <section class="card pad reveal" style="margin-top:16px">
-      <h2 class="section-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-        Entries this month
-      </h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Status</th><th>Officer</th><th>Place</th><th>Area</th><th></th></tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
+    <!-- ============ VIEW: LAB REPORT ============ -->
+    <div id="viewLab" role="tabpanel" aria-labelledby="tabLab" hidden>
+      <div class="toolbar">
+        <div class="month-nav">
+          <button class="btn icon" id="labPrev" aria-label="Previous month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="label mono" id="labMonthLabel">&mdash;</div>
+          <button class="btn icon" id="labNext" aria-label="Next month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <span style="flex:1"></span>
+        <button class="btn" id="pdfBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download PDF
+        </button>
+        <button class="btn wa" id="waBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28Z"/></svg>
+          WhatsApp
+        </button>
+        <button class="btn primary" id="addLabBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add row
+        </button>
       </div>
-    </section>
+
+      <section class="stats lab-stats" id="labStats" aria-label="Report summary"></section>
+
+      <section class="card pad pending-card" id="pendingCard" hidden>
+        <h2 class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+          From daily tracker &mdash; waiting for test numbers
+        </h2>
+        <div class="pending-list" id="pendingList"></div>
+      </section>
+
+      <section class="card pad" style="margin-top:16px">
+        <h2 class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L15 8V2M8 2h8M7 14h10"/></svg>
+          Day Vice Summary
+        </h2>
+        <div class="table-wrap">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Venue</th><th>Patients</th>
+                <th>FBS/RBS/<br>PPBS/CBS</th><th>S.CHO.</th><th>SCr</th>
+                <th>Total /day</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="labBody"></tbody>
+            <tfoot id="labFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <!-- drawer (add / edit) -->
-  <div class="scrim" id="scrim"></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <!-- shared scrim -->
+  <div class="scrim noprint" id="scrim"></div>
+
+  <!-- drawer: daily entry -->
+  <aside class="drawer noprint" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <header>
       <div>
         <h2 id="drawerTitle">Add entry</h2>
@@ -126,7 +196,12 @@
       </div>
       <div class="field">
         <label for="fPlace">Place</label>
-        <input type="text" id="fPlace" placeholder="e.g. PMCU Kadawala Katana" />
+        <div class="combo">
+          <input type="text" id="fPlace" placeholder="Search or type a place…" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" />
+          <ul class="combo-list" id="placeList" role="listbox" aria-label="Saved places"></ul>
+        </div>
+        <div class="hint">Pick a place you used before, or type a new one.</div>
       </div>
       <div class="field">
         <label for="fArea">Area note</label>
@@ -144,8 +219,69 @@
     </footer>
   </aside>
 
-  <div class="toast" id="toast"></div>
+  <!-- drawer: lab report row -->
+  <aside class="drawer noprint" id="labDrawer" role="dialog" aria-modal="true" aria-labelledby="labDrawerTitle">
+    <header>
+      <div>
+        <h2 id="labDrawerTitle">Add row</h2>
+        <div class="sub mono" id="labDrawerSub">—</div>
+      </div>
+      <button class="btn icon ghost" id="closeLabDrawer" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <form id="labForm">
+      <input type="hidden" id="lId" />
+      <div class="field">
+        <label for="lDays">Day(s) of the month</label>
+        <input type="text" id="lDays" inputmode="numeric" placeholder="1   or   18,19,20" required />
+        <div class="hint">One day, or several days separated by commas for a multi-day visit.</div>
+      </div>
+      <div class="field">
+        <label for="lVenue">Venue</label>
+        <div class="combo">
+          <input type="text" id="lVenue" placeholder="Search or type a venue…" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="venueList" aria-autocomplete="list" required />
+          <ul class="combo-list" id="venueList" role="listbox" aria-label="Saved venues"></ul>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lPatients">NO OF PATIENTS</label>
+        <input type="number" id="lPatients" min="0" step="1" value="0" />
+        <div class="hint">Counted on the report, but not part of the test total.</div>
+      </div>
+      <div class="field">
+        <label for="lFbs">FBS / RBS / PPBS / CBS</label>
+        <input type="number" id="lFbs" min="0" step="1" value="0" />
+      </div>
+      <div class="field">
+        <label for="lScho">S.CHO.</label>
+        <input type="number" id="lScho" min="0" step="1" value="0" />
+      </div>
+      <div class="field">
+        <label for="lScr">SCr</label>
+        <input type="number" id="lScr" min="0" step="1" value="0" />
+      </div>
+      <div class="calc-box">
+        <span>Total Tested /day</span>
+        <strong class="mono" id="lTotal">0</strong>
+      </div>
+    </form>
+    <footer>
+      <button class="btn danger" id="labDeleteBtn" type="button" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        Delete
+      </button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="labCancelBtn" type="button">Cancel</button>
+      <button class="btn primary" id="labSaveBtn" type="submit" form="labForm">Save</button>
+    </footer>
+  </aside>
 
+  <div class="toast noprint" id="toast"></div>
+
+  <script src="/vendor/jspdf.umd.min.js"></script>
+  <script src="/vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

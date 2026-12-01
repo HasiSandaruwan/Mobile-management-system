@@ -28,3 +28,36 @@ export function cleanPayload(body) {
 
   return { day, status, officer, place, area };
 }
+
+// Validate & normalise a lab-report row payload.
+export function cleanLab(body) {
+  const month = String(body?.month ?? '').trim();
+  if (!/^\d{4}-\d{2}$/.test(month)) return { error: 'A valid month (YYYY-MM) is required.' };
+
+  // Accepts '1' or '18,19,20' (spaces tolerated).
+  const rawDays = String(body?.days ?? '').trim();
+  const nums = rawDays.match(/\d+/g);
+  if (!nums || !nums.length) return { error: 'Day is required, e.g. 1 or 18,19,20' };
+  for (const n of nums) {
+    const v = Number(n);
+    if (v < 1 || v > 31) return { error: `Day ${n} is not between 1 and 31.` };
+  }
+  const days = nums.join(',');
+  const sort_day = Number(nums[0]);
+
+  const venue = String(body?.venue ?? '').trim();
+  if (!venue) return { error: 'Venue is required.' };
+
+  const num = (v) => {
+    const n = Number(v ?? 0);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  };
+  const patients = num(body?.patients);
+  const fbs = num(body?.fbs);
+  const scho = num(body?.scho);
+  const scr = num(body?.scr);
+  if ([patients, fbs, scho, scr].some((v) => v === null))
+    return { error: 'Counts must be whole numbers of 0 or more.' };
+
+  return { month, days, sort_day, venue, patients, fbs, scho, scr };
+}
