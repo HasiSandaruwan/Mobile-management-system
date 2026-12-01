@@ -55,6 +55,21 @@ Switch with the tabs at the top right.
 | place   | free text (e.g. PMCU Kadawala Katana) |
 | area    | short area note |
 
+## Login
+
+The whole app sits behind one password. Nothing — not a page, not an API call —
+is reachable without signing in first.
+
+- **On your PC**, the password lives in `.dev.vars` (git-ignored):
+  `APP_PASSWORD=yourpassword`. Edit that file to change it, then restart.
+- **On Cloudflare**, it is a secret: `npx wrangler pages secret put APP_PASSWORD`.
+- The session is a signed, HttpOnly cookie valid for 30 days. Changing the
+  password signs everyone out, because the signing key is derived from it.
+- Sign out with the button at the top right.
+
+If `APP_PASSWORD` is not set, the app refuses to serve anything and says so,
+rather than quietly letting everyone in.
+
 ## Run it locally
 
 ```bash
@@ -98,6 +113,15 @@ Notes:
 - If your PC's IP changes (new router/WiFi), run `npm run cert` again.
 - `certs/` holds a private key and is git-ignored — never commit or share it.
 
+## Putting it on the internet
+
+See **[DEPLOY.md](DEPLOY.md)** for the full step-by-step. In short: a free
+Cloudflare account, `wrangler login`, create a D1 database, set `APP_PASSWORD`
+as a secret, then `wrangler pages deploy`.
+
+Once deployed you get real https, so the WhatsApp PDF share works from any
+phone anywhere — `npm run cert` / `npm run dev:phone` are then unnecessary.
+
 ## Project layout
 
 ```
@@ -106,7 +130,11 @@ public/            frontend (dashboard + calendar + report)
   styles.css
   app.js
   vendor/          jsPDF + autoTable, served locally so PDFs work offline
-functions/api/     backend API (Pages Functions)
+functions/
+  _middleware.js   password gate in front of every request
+  _auth.js         session signing / cookie helpers
+  api/             backend API (Pages Functions)
+    login.js       sign in / sign out
   records.js       GET list / POST upsert
   records/[id].js  PUT update / DELETE
   summary.js       GET monthly summary
@@ -124,6 +152,8 @@ wrangler.toml      local config (D1 binding)
 
 | Method | Path | Purpose |
 |--------|------|---------|
+| POST | `/api/login` | sign in |
+| DELETE | `/api/login` | sign out |
 | GET  | `/api/records?month=YYYY-MM` | list a month's entries |
 | POST | `/api/records` | create/update a day (upsert by date) |
 | PUT  | `/api/records/:id` | update an entry |

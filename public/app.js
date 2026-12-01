@@ -38,10 +38,19 @@ const pad = (n) => String(n).padStart(2, '0');
 const todayMonth = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const api = (path, opts) => fetch(path, opts).then(async (r) => {
+  if (r.status === 401) {            // session expired or signed out elsewhere
+    location.href = '/login';
+    throw new Error('Signed out.');
+  }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || 'Request failed');
   return data;
 });
+
+async function logout() {
+  try { await fetch('/api/login', { method: 'DELETE' }); } catch (e) { /* sign out anyway */ }
+  location.href = '/login';
+}
 
 const ICON_EDIT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const ICON_DEL  = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
@@ -709,6 +718,7 @@ function init() {
   ['lFbs', 'lScho', 'lScr'].forEach((id) => $(id).addEventListener('input', labLiveTotal));
 
   // shared
+  $('logoutBtn').addEventListener('click', logout);
   $('scrim').addEventListener('click', closeDrawers);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawers(); });
 
