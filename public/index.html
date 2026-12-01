@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mobile Management System</title>
+  <meta name="description" content="Field work, hospital and leave tracker with monthly dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c55e'/%3E%3Cpath d='M9 20l5-9 4 5 2-3 3 7' stroke='%23052e16' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-9 4 5 2-3 5 7"/></svg>
+        </div>
+        <div>
+          <h1>Mobile Management System</h1>
+          <p>Field work · hospital · leave tracker</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div class="month-nav">
+          <button class="btn icon" id="prevMonth" aria-label="Previous month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="label mono" id="monthLabel">—</div>
+          <button class="btn icon" id="nextMonth" aria-label="Next month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <button class="btn primary" id="addBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add entry
+        </button>
+      </div>
+    </header>
+
+    <!-- stat cards -->
+    <section class="stats" id="stats" aria-label="Monthly summary"></section>
+
+    <!-- main grid -->
+    <div class="grid">
+      <!-- calendar -->
+      <section class="card pad reveal">
+        <h2 class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+          Monthly calendar
+        </h2>
+        <div class="cal-head">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="cal" id="calendar"></div>
+        <div class="legend" id="legend" style="margin-top:18px"></div>
+      </section>
+
+      <!-- side analytics -->
+      <aside class="side">
+        <section class="card pad reveal">
+          <h2 class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Mobile work by officer
+          </h2>
+          <div class="bars" id="officerBars"></div>
+        </section>
+
+        <section class="card pad reveal">
+          <h2 class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 4"/></svg>
+            Day breakdown
+          </h2>
+          <div class="bars" id="statusBars"></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- records table -->
+    <section class="card pad reveal" style="margin-top:16px">
+      <h2 class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Entries this month
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Status</th><th>Officer</th><th>Place</th><th>Area</th><th></th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- drawer (add / edit) -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <header>
+      <div>
+        <h2 id="drawerTitle">Add entry</h2>
+        <div class="sub mono" id="drawerDate">—</div>
+      </div>
+      <button class="btn icon ghost" id="closeDrawer" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <form id="entryForm">
+      <input type="hidden" id="fId" />
+      <div class="field">
+        <label for="fDay">Date</label>
+        <input type="date" id="fDay" required />
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <div class="seg" id="statusSeg"></div>
+      </div>
+      <div class="field" id="officerField">
+        <label>Officer</label>
+        <div class="seg" id="officerSeg"></div>
+        <div class="hint">Who went on mobile / hospital duty.</div>
+      </div>
+      <div class="field">
+        <label for="fPlace">Place</label>
+        <input type="text" id="fPlace" placeholder="e.g. PMCU Kadawala Katana" />
+      </div>
+      <div class="field">
+        <label for="fArea">Area note</label>
+        <input type="text" id="fArea" placeholder="e.g. Kadawala Katana" />
+      </div>
+    </form>
+    <footer>
+      <button class="btn danger" id="deleteBtn" type="button" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        Delete
+      </button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="cancelBtn" type="button">Cancel</button>
+      <button class="btn primary" id="saveBtn" type="submit" form="entryForm">Save</button>
+    </footer>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

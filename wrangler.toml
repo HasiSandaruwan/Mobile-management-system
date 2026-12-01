@@ -1,0 +1,13 @@
+# Cloudflare Pages + Functions + D1 config.
+# This is used for LOCAL development only (wrangler pages dev).
+# Running locally never contacts Cloudflare and needs no account/login.
+# If you ever decide to deploy, replace database_id with your own real D1 id.
+
+name = "mobile-management-system"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mobile_management"
+database_id = "local-dev-placeholder"

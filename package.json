@@ -1,0 +1,26 @@
+{
+  "name": "mobile-management-system",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "db:init": "wrangler d1 execute mobile_management --local --file=./db/schema.sql",
+    "dev": "wrangler pages dev public --port 8788",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HasiSandaruwan/Mobile-management-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/HasiSandaruwan/Mobile-management-system/issues"
+  },
+  "homepage": "https://github.com/HasiSandaruwan/Mobile-management-system#readme",
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  }
+}
