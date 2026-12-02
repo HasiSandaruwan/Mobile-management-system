@@ -519,8 +519,8 @@ function reportName() {
   return `Lab-Report-${MONTHS[m - 1]}-${y}.pdf`;
 }
 
-function buildPdf() {
-  if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library did not load.');
+// Draws the whole report at one text size. Smaller sizes fit more rows.
+function renderPdf(fontSize) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   if (typeof doc.autoTable !== 'function') throw new Error('PDF table plugin did not load.');
@@ -562,6 +562,7 @@ function buildPdf() {
   doc.line(14, 38.2, 14 + doc.getTextWidth('Day Vice Summary'), 38.2);
 
   // --- table ---
+  const pad = Math.max(0.5, fontSize * 0.19);
   doc.autoTable({
     startY: 41,
     head: [['Date', 'Venue', 'NO OF PATIENTS', 'FBS/RBS/PPBS/CBS', 'S.CHO.', 'SCr', 'Total Tested /day']],
@@ -572,16 +573,33 @@ function buildPdf() {
     foot: [[{ content: 'Total', colSpan: 2 }, totals.patients, totals.fbs, totals.scho, totals.scr, totals.total]],
     theme: 'grid',
     styles: {
-      halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 1.8,
+      halign: 'center', valign: 'middle', fontSize, cellPadding: pad,
       lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0],
     },
-    headStyles: { fillColor: [91, 155, 213], textColor: [0, 0, 0], fontStyle: 'bold', fontSize: 9 },
+    headStyles: { fillColor: [91, 155, 213], textColor: [0, 0, 0], fontStyle: 'bold', fontSize: Math.max(5, fontSize - 0.5) },
     footStyles: { fillColor: [146, 208, 80], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
     columnStyles: { 0: { cellWidth: 28 }, 1: { cellWidth: 80 } },
-    margin: { left: 14, right: 14 },
+    // autoTable's default top/bottom margin is 40mm, which pushed long
+    // months onto a second page. Keep a normal print margin instead.
+    margin: { left: 14, right: 14, top: 12, bottom: 10 },
   });
 
   return doc;
+}
+
+const pageCount = (doc) =>
+  typeof doc.getNumberOfPages === 'function' ? doc.getNumberOfPages() : doc.internal.getNumberOfPages();
+
+// Keep the report on a single page: shrink the text until it fits.
+function buildPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF library did not load.');
+
+  let doc;
+  for (const size of [9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5, 4.5, 4]) {
+    doc = renderPdf(size);
+    if (pageCount(doc) === 1) return doc;
+  }
+  return doc;   // extremely long month: smallest size, may still run over
 }
 
 function downloadPdf() {
